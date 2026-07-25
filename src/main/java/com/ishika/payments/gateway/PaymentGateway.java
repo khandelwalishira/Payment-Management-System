@@ -11,12 +11,15 @@ public abstract class PaymentGateway {
     public boolean processPayment(PaymentRequest request){
         if(!validatePayment(request)){
             System.out.println("Validation failed");
+            return false;
         }
         if(!initiatePayment(request)){
             System.out.println("Initiation of payment failed");
+            return false;
         }
         if(!confirmPayment(request)){
             System.out.println("Confirmation of payment failed");
+            return false;
         }
         return true;
     }

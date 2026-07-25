@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ishika.payments.factory.GatewayFactory;
+import com.ishika.payments.factory.GatewayType;
 import com.ishika.payments.gateway.PaymentGateway;
 import com.ishika.payments.model.PaymentRequest;
 import com.ishika.payments.service.PaymentService;
@@ -27,7 +28,11 @@ public class PaymentController {
 
     @PostMapping("/payNow")
     public ResponseEntity<Boolean> handlePayment(@RequestBody PaymentRequest req) {
-        PaymentGateway paymentGateway = gatewayFactory.getGateway(req.gatewayType);
+        GatewayType gatewayType = GatewayType.from(req.gatewayType);
+        if (gatewayType == null) {
+            return ResponseEntity.badRequest().body(false);
+        }
+        PaymentGateway paymentGateway = gatewayFactory.getGateway(gatewayType);
         paymentService.setGateway(paymentGateway);
         boolean result = paymentService.processPayment(req);
         return ResponseEntity.ok(result);
